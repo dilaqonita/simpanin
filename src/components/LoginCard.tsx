@@ -17,7 +17,6 @@ export default function LoginCard({ loginFailed = false, name = "" }: { loginFai
   const [step, setStep] = useState<"email" | "sent">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [showCode, setShowCode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(
     loginFailed ? "Link login gagal. Buka link dari email di browser yang sama dengan tempat kamu minta link, atau minta link baru." : null,
@@ -78,7 +77,7 @@ export default function LoginCard({ loginFailed = false, name = "" }: { loginFai
       <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-muted">
         {step === "email"
           ? "Masuk pakai email supaya info kamu tersimpan di HP dan laptop. Tanpa password."
-          : "Lalu klik link di dalamnya untuk masuk."}
+          : "Kodenya ada di email yang barusan dikirim."}
       </p>
 
       {step === "email" ? (
@@ -101,56 +100,56 @@ export default function LoginCard({ loginFailed = false, name = "" }: { loginFai
           />
           <button className="btn btn-primary h-14 w-full text-base" disabled={busy}>
             {busy ? <LoaderCircle className="size-5 animate-spin" /> : <Mail className="size-5" />}
-            Kirim link masuk
+            Kirim kode masuk
           </button>
-          <p className="pt-2 text-center font-hand text-[20px] text-muted">cek inbox, klik linknya, beres ♡</p>
+          <p className="pt-2 text-center font-hand text-[20px] text-muted">cek inbox, ketik kodenya, beres ♡</p>
         </form>
       ) : (
-        <div className="glass mt-6 space-y-3 rounded-[24px] p-4 text-left text-[15px] font-medium leading-snug">
-          <p>
-            Email dari <b>Supabase</b> sudah dikirim ke <b>{email}</b>. Buka emailnya, lalu klik link{" "}
-            <b>“Confirm email address”</b> atau <b>“Log In”</b>. Kamu akan langsung masuk.
-          </p>
-          <p className="text-sm text-muted">
-            Tidak ada di kotak masuk? Cek folder <b>Spam</b> atau <b>Promosi</b>. Buka link-nya di browser yang sama
-            dengan halaman ini.
-          </p>
-          <button type="button" onClick={() => router.refresh()} className="btn btn-outline w-full">
-            <RotateCw className="size-4" /> Sudah klik link? Muat ulang
-          </button>
-
-          {showCode ? (
-            <form onSubmit={verify} className="space-y-3 pt-2">
-              <input
-                className="input text-center text-2xl font-bold tracking-[0.4em]"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={10}
-                placeholder="••••••"
-                value={code}
-                onChange={(e) => {
-                  setCode(e.target.value.replace(/\D/g, ""));
-                  setError(null);
-                }}
-              />
-              <button className="btn btn-primary w-full" disabled={busy}>
-                {busy && <LoaderCircle className="size-5 animate-spin" />}
-                Masuk pakai kode
-              </button>
-            </form>
-          ) : (
-            <button type="button" onClick={() => setShowCode(true)} className="w-full text-sm text-muted underline">
-              Email-nya berisi kode angka?
+        <div className="mt-6 space-y-3 text-left">
+          {/* Cara utama: ketik kode dari email. Paling aman di HP karena login terjadi di aplikasi ini juga. */}
+          <form onSubmit={verify} className="space-y-3">
+            <label htmlFor="kode" className="ml-1 block text-[14px] font-semibold">
+              Ketik kode angka dari email
+            </label>
+            <input
+              id="kode"
+              className="input text-center text-2xl font-bold tracking-[0.4em]"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              maxLength={10}
+              placeholder="••••••"
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.replace(/\D/g, ""));
+                setError(null);
+              }}
+            />
+            <button className="btn btn-primary h-14 w-full text-base" disabled={busy || code.length < 6}>
+              {busy && <LoaderCircle className="size-5 animate-spin" />}
+              Masuk
             </button>
-          )}
+          </form>
+
+          <div className="glass rounded-[20px] p-4 text-[14px] font-medium leading-snug">
+            <p>
+              Email dikirim ke <b>{email}</b>. Belum ada? Cek folder <b>Spam</b> atau <b>Promosi</b>.
+            </p>
+            <p className="mt-2 text-muted">
+              Lebih suka klik link? Boleh, tapi buka link-nya di browser yang sama dengan halaman ini. Di HP, link dari
+              aplikasi Gmail sering terbuka di browser lain, jadi pakai kode lebih aman.
+            </p>
+            <button type="button" onClick={() => router.refresh()} className="mt-3 inline-flex items-center gap-1.5 font-bold text-(--m-deep)">
+              <RotateCw className="size-4" /> Sudah klik link? Muat ulang
+            </button>
+          </div>
 
           <button
             type="button"
-            className="w-full text-sm text-muted underline"
+            className="w-full text-sm font-semibold text-muted underline"
             onClick={() => {
               setStep("email");
               setCode("");
-              setShowCode(false);
             }}
           >
             Ganti email
