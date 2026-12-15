@@ -32,12 +32,8 @@ export function Cloud({ className = "", width = 160, opacity = 1 }: { className?
           <stop offset="0" stopColor="#fff" />
           <stop offset="1" stopColor="#fff" stopOpacity=".75" />
         </radialGradient>
-        <filter id={`${id}f`}>
-          <feGaussianBlur stdDeviation="1.2" />
-        </filter>
       </defs>
       <path
-        filter={`url(#${id}f)`}
         fill={`url(#${id}c)`}
         d="M18 64c-12 0-16-10-12-17 4-6 11-7 16-5 1-12 12-20 24-17 5-12 19-18 32-13 9 3 14 10 15 18 10-5 24 0 26 12 10-1 19 6 19 14 0 5-4 8-9 8z"
       />

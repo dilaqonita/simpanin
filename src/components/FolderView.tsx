@@ -44,11 +44,6 @@ export default function FolderView({ category, items, inboxCount }: { category: 
       <PageHeader
         title={c ? c.label : "Belum dicek"}
         subtitle={c ? `${items.length} info, ${closingSoon} tutup minggu ini` : `${items.length} hasil scan menunggu kamu cek`}
-        action={
-          <Link href="/tambah" aria-label="Scan info baru" className="icon-btn">
-            <Plus className="size-5" strokeWidth={2.2} />
-          </Link>
-        }
         art={c && category ? <FolderArt kind={category} className="!w-[104px] lg:!w-[150px]" /> : <IcShots className="size-20 lg:size-28" />}
       />
 
@@ -75,14 +70,30 @@ export default function FolderView({ category, items, inboxCount }: { category: 
             <Maskot size={110} mood="wink" />
             <p className="mt-2 text-lg font-bold">{c ? (tab === "aktif" ? "Belum ada info di sini" : "Masih kosong") : "Semua sudah kamu cek"}</p>
             <p className="mt-1 font-hand text-[20px] text-muted">{c ? "screenshot dulu, nanti Uli rapikan ♡" : "rapi banget, mantap ♡"}</p>
-            {c && tab === "aktif" && (
+            {(!c || tab === "aktif") && (
               <Link href="/tambah" className="btn btn-primary mt-4">
-                Scan info {c.label.toLowerCase()}
+                <Plus className="size-5" strokeWidth={2.6} />
+                {c ? `Scan info ${c.label.toLowerCase()}` : "Scan info baru"}
               </Link>
             )}
           </div>
         ) : (
-          list.map((item) => <ItemCard key={item.id} item={item} review={!c} />)
+          <>
+            {list.map((item) => (
+              <ItemCard key={item.id} item={item} review={!c} />
+            ))}
+            {(!c || tab === "aktif") && (
+              <Link
+                href="/tambah"
+                className="flex min-h-[90px] items-center justify-center gap-2 rounded-[24px] border-2 border-dashed border-(--m-a1) bg-white/40 text-[15px] font-bold text-(--m-deep) transition active:scale-[0.98]"
+              >
+                <span className="grid size-9 place-items-center rounded-full text-white" style={{ background: "linear-gradient(135deg, var(--m-a1), var(--m-a2))" }}>
+                  <Plus className="size-5" strokeWidth={2.6} />
+                </span>
+                Tambah info
+              </Link>
+            )}
+          </>
         )}
       </section>
 

@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -158,12 +157,7 @@ export default function ItemForm({ item, imageUrl, mode }: Props) {
 
           {mode !== "manual" && (
             <>
-              <motion.div
-                initial={{ opacity: 0, y: 24, rotate: -6 }}
-                animate={{ opacity: 1, y: 0, rotate: -2 }}
-                transition={{ type: "spring", stiffness: 200, damping: 16 }}
-                className="relative mx-auto w-[250px] lg:w-[320px]"
-              >
+              <div className="poster-in relative mx-auto w-[250px] -rotate-2 lg:w-[320px]">
                 {imageUrl ? (
                   <a href={imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[28px] border-[6px] border-white bg-white shadow-[0_22px_40px_-22px_rgba(40,60,110,.55)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -175,10 +169,10 @@ export default function ItemForm({ item, imageUrl, mode }: Props) {
                   </div>
                 )}
                 <DaysBadge deadline={item.deadline} />
-              </motion.div>
+              </div>
 
               {closed && item.deadline && (
-                <div className="mt-6 rounded-[22px] bg-ink/90 px-4 py-3 text-center text-white backdrop-blur">
+                <div className="mt-6 rounded-[22px] bg-ink/90 px-4 py-3 text-center text-white">
                   <p className="text-lg font-bold">Pendaftaran sudah ditutup</p>
                   <p className="mt-0.5 text-[13px] font-medium text-white/75">
                     Info ini dihapus otomatis tanggal {formatDate(addDays(item.deadline, AUTO_DELETE_DAYS + 1))} supaya nggak numpuk.

@@ -20,7 +20,11 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: "/icons/icon-192.png",
+    // Ikon di tab browser: Uli tanpa kotak (latar transparan)
+    icon: [
+      { url: "/icons/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
     apple: "/icons/apple-touch-icon.png",
   },
 };

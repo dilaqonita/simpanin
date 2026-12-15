@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
 import { Bell, ChevronRight, Clock3, Plus, Search } from "lucide-react";
 import Maskot from "./Maskot";
 import ItemCard from "./ItemCard";
@@ -33,11 +32,17 @@ export default function Board({ name, needsName = false, items }: { name: string
       saved = localStorage.getItem("simpanin:name");
     } catch {}
     if (!saved) return;
-    createClient()
-      .auth.updateUser({ data: { name: saved } })
-      .then(({ error }) => {
-        if (!error) router.refresh();
-      });
+    try {
+      if (sessionStorage.getItem("simpanin:name-saved")) return;
+      sessionStorage.setItem("simpanin:name-saved", "1");
+    } catch {}
+    const supabase = createClient();
+    supabase.auth.updateUser({ data: { name: saved } }).then(async ({ error }) => {
+      if (error) return;
+      // ambil token baru supaya nama yang baru ikut terbaca di server
+      await supabase.auth.refreshSession();
+      router.refresh();
+    });
   }, [needsName, router]);
 
   const saved = items.filter((i) => i.reviewed);
@@ -102,15 +107,10 @@ export default function Board({ name, needsName = false, items }: { name: string
               <br />
               daftar ♡
             </p>
-            <motion.div
-              className="absolute bottom-[52px] left-1/2 -translate-x-[12%] lg:bottom-[60px]"
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 160, damping: 14, delay: 0.1 }}
-            >
+            <div className="pop-up absolute bottom-[52px] left-1/2 -translate-x-[12%] lg:bottom-[60px]">
               <Maskot size={136} className="lg:hidden" />
               <Maskot size={180} className="hidden lg:block" />
-            </motion.div>
+            </div>
             <Link
               href={next ? `/item/${next.id}` : "/tambah"}
               className="glass-strong absolute bottom-3.5 left-3.5 flex max-w-[calc(100%-28px)] items-center gap-2.5 rounded-[20px] py-2 pl-2.5 pr-3 lg:bottom-5 lg:left-5"

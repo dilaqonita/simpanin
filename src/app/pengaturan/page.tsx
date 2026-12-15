@@ -6,7 +6,7 @@ import Maskot from "@/components/Maskot";
 import BottomNav from "@/components/BottomNav";
 import TokenPanel from "@/components/TokenPanel";
 import { createClient } from "@/lib/supabase/server";
-import { nameFromEmail } from "@/lib/data";
+import { getSessionUser, nameFromEmail } from "@/lib/data";
 import { signOut } from "@/app/actions";
 
 export const metadata = { title: "Pengaturan — Simpanin" };
@@ -40,11 +40,11 @@ const code = "rounded-md bg-(--m-soft) px-1.5 py-0.5 font-mono text-[13px]";
 
 export default async function PengaturanPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: token } = await supabase.from("api_tokens").select("user_id").maybeSingle();
-  const { count } = await supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("reviewed", false);
+  const [user, { data: token }, { count }] = await Promise.all([
+    getSessionUser(supabase),
+    supabase.from("api_tokens").select("user_id").maybeSingle(),
+    supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("reviewed", false),
+  ]);
   const name = typeof user?.user_metadata?.name === "string" ? user.user_metadata.name : nameFromEmail(user?.email);
 
   return (

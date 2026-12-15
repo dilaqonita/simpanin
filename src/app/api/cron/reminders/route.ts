@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendToUser } from "@/lib/push";
 import { addDays, formatDate, todayISO } from "@/lib/dates";
 import { CATEGORIES, type CategoryKey } from "@/lib/categories";
+import { cleanupExpired } from "@/lib/data";
 
 export const maxDuration = 60;
 
@@ -58,5 +59,8 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true, sent });
+  // Sekalian hapus info yang sudah ditutup lebih dari 30 hari (semua pengguna)
+  const deleted = await cleanupExpired().catch(() => 0);
+
+  return NextResponse.json({ ok: true, sent, deleted });
 }

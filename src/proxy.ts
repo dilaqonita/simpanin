@@ -30,9 +30,9 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims(): cek token di cookie secara lokal (cepat), sekaligus memperbarui sesi yang kedaluwarsa
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub;
 
   const path = request.nextUrl.pathname;
   const isPublic = path === "/" || path.startsWith("/auth");
